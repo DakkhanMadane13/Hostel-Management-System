@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMS - Dashboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2 id="role-title">Dashboard</h2>
+            <nav id="sidebar-nav">
+                <!-- Nav items injected by JS -->
+            </nav>
+            <div style="margin-top: auto; padding-top: 2rem; border-top: 1px solid #e5e7eb;">
+                <button onclick="HMS.logout()" class="btn"
+                    style="background: var(--danger); color: white;">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h1 id="page-title">Boys Hostel Management System</h1>
+                <div class="user-profile">
+                    <span id="user-name" style="font-weight: 600;">User</span>
+                </div>
+            </header>
+
+            <!-- ADMIN SECTIONS -->
+            <div id="admin-panel" class="hidden">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Students</h3>
+                        <p class="stat-value" id="stat-students">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Rooms</h3>
+                        <p class="stat-value" id="stat-rooms">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Available Beds</h3>
+                        <p class="stat-value" id="stat-beds">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Fees Collected</h3>
+                        <p class="stat-value" id="stat-fees">₹0</p>
+                    </div>
+                </div>
+
+                <!-- Admission Section -->
+                <div class="glass-card" style="padding: 1.5rem; margin-bottom: 2rem;">
+                    <h3>New Admission</h3>
+                    <form onsubmit="adminAddStudent(event)"
+                        style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                        <input type="text" id="adm-name" placeholder="Student Name" class="form-control" required>
+                        <input type="text" id="adm-phone" placeholder="Phone" class="form-control" maxlength="10"
+                            pattern="\d{10}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+                            required>
+                        <input type="text" id="adm-guardian" placeholder="Guardian Name" class="form-control" required>
+                        <select id="adm-room" class="form-control" required>
+                            <option value="" disabled selected>Select Room</option>
+                        </select>
+                        <input type="file" id="adm-photo" accept="image/*" class="form-control"
+                            style="grid-column: span 3;">
+                        <button class="btn btn-primary" style="grid-column: span 2;">Admit Student</button>
+                    </form>
+                </div>
+
+                <div class="glass-card" style="padding: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                        <h3>Room Management</h3>
+                        <button onclick="addRoomPrompt()" class="btn btn-primary" style="width: auto;">+ Add
+                            Room</button>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="text-align: left; border-bottom: 1px solid #e5e7eb;">
+                                <th style="padding: 1rem;">Room No</th>
+                                <th style="padding: 1rem;">Capacity</th>
+                                <th style="padding: 1rem;">Occupied</th>
+                                <th style="padding: 1rem;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rooms-table-body">
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- STUDENT SECTIONS -->
+            <div id="student-panel" class="hidden">
+                <div class="glass-card" style="padding: 1.5rem; margin-bottom: 2rem;">
+                    <h3>My Profile</h3>
+                    <div id="student-profile-view" style="margin-top: 1rem;">
+                        <!-- Profile Table injected by JS -->
+                    </div>
+                </div>
+
+                <div class="glass-card" style="padding: 1.5rem; margin-bottom: 2rem;">
+                    <h3>Request Leave</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <input type="text" id="leave-dest" class="form-control"
+                            placeholder="Destination (Village/City)">
+                        <input type="text" id="leave-reason" class="form-control" placeholder="Reason">
+                        <label>Depart Date <input type="date" id="leave-depart" class="form-control"></label>
+                        <label>Return Date <input type="date" id="leave-return" class="form-control"></label>
+                    </div>
+                    <button onclick="submitLeaveRequest()" class="btn btn-primary"
+                        style="margin-top: 1rem; width: 100%;">Submit Request</button>
+
+                    <h4 style="margin-top: 2rem;">Leave History</h4>
+                    <ul id="my-leave-history" style="list-style: none; margin-top: 1rem;"></ul>
+                </div>
+
+                <div class="glass-card" style="padding: 1.5rem;">
+                    <h3>Register Complaint</h3>
+                    <form onsubmit="submitComplaint(event)">
+                        <div class="form-group">
+                            <label>Issue Type</label>
+                            <select id="comp-type" class="form-control">
+                                <option>Electrical</option>
+                                <option>Plumbing</option>
+                                <option>Cleanliness</option>
+                                <option>Food</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="comp-desc" class="form-control" rows="3" required></textarea>
+                        </div>
+                        <button class="btn btn-primary">Submit</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- WARDEN SECTIONS -->
+            <div id="warden-panel" class="hidden">
+                <!-- VIEW: ALL STUDENTS (SEARCH) -->
+                <div id="w-view-search" class="warden-section">
+                    <div class="glass-card" style="padding: 1.5rem; margin-bottom: 2rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h3>All Students</h3>
+                            <span
+                                style="background:var(--primary); color:white; padding:2px 8px; border-radius:10px; font-size:0.8rem;"
+                                id="total-student-count">0</span>
+                        </div>
+                        <input type="text" id="warden-search" oninput="renderWardenStudentList()" class="form-control"
+                            placeholder="Filter by Name or Enrollment No..." style="margin-top: 1rem;">
+
+                        <div id="warden-student-results"
+                            style="margin-top: 1.5rem; max-height: 500px; overflow-y: auto;">
+                            <!-- Results injected here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: SECURITY TEAM -->
+                <div id="w-view-security" class="warden-section hidden">
+                    <div id="security-team" class="glass-card" style="padding: 1.5rem; margin-bottom: 2rem;">
+                        <h3>👮 Hostel Security Team (Wardens)</h3>
+                        <div id="warden-list-container"
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                            <!-- Warden Cards injected here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: REGISTRATION REQUESTS -->
+                <div id="w-view-registrations" class="warden-section hidden">
+                    <div class="glass-card" style="padding: 1.5rem; margin-bottom: 2rem;">
+                        <h3>New Registration Requests</h3>
+                        <ul id="reg-list" style="list-style: none; margin-top: 1rem;">
+                            <!-- Registrations injected here -->
+                            <li style="color: #6b7280; font-size: 0.9rem;">No pending requests.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- VIEW: COMPLAINTS -->
+                <div id="w-view-complaints" class="warden-section hidden">
+                    <div class="glass-card" style="padding: 1.5rem; margin-bottom: 2rem;">
+                        <h3>Student Complaints</h3>
+                        <ul id="warden-complaint-list" style="list-style: none; margin-top: 1rem;">
+                            <!-- Complaints injected here -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- VIEW: LEAVE REQUESTS -->
+                <div id="w-view-leaves" class="warden-section hidden">
+                    <div class="glass-card" style="padding: 1.5rem; margin-bottom: 2rem;">
+                        <h3>Leave Requests</h3>
+                        <ul id="leave-list" style="list-style: none; margin-top: 1rem;">
+                            <!-- Leaves injected here -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- VIEW: INSPECTIONS -->
+                <div id="w-view-inspections" class="warden-section hidden">
+                    <div class="glass-card" style="padding: 1.5rem; margin-bottom: 2rem;">
+                        <h3>Room Inspections</h3>
+                        <form onsubmit="submitInspection(event)" style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                            <input type="text" id="insp-room" placeholder="Room No" class="form-control"
+                                style="width: 100px;" required>
+                            <input type="text" id="insp-note" placeholder="Inspection Note (e.g. Clean, Damaged Fan)"
+                                class="form-control" required>
+                            <button class="btn btn-primary" style="width: auto;">Log</button>
+                        </form>
+                        <ul id="insp-list" style="list-style: none;">
+                            <!-- Inspections injected here -->
+                        </ul>
+                    </div>
+                </div>
+
+
+            </div>
+
+        </main>
+    </div>
+
+    <script src="assets/js/script.js"></script>
+    <script>
+        // --- Dashboard Logic ---
+        const user = HMS.getCurrentUser();
+        if (!user) {
+            window.location.href = 'index.html';
+        }
+
+        // Setup UI
+        document.getElementById('user-name').innerText = user.name;
+        document.getElementById('role-title').innerText = user.role.toUpperCase();
+        renderSidebar(user.role);
+        lucide.createIcons();
+
+        function renderSidebar(role) {
+            const nav = document.getElementById('sidebar-nav');
+            let html = '';
+
+            if (role === 'warden') {
+                html += `
+                    <a href="#" onclick="showWardenView('w-view-search')" class="nav-item">👥 All Students</a>
+                    <a href="#" onclick="showWardenView('w-view-security')" class="nav-item">👮 Security Team</a>
+                    <a href="#" onclick="showWardenView('w-view-registrations')" class="nav-item">📝 New Registrations</a>
+                    <a href="#" onclick="showWardenView('w-view-complaints')" class="nav-item">⚠️ Complaints</a>
+                    <a href="#" onclick="showWardenView('w-view-leaves')" class="nav-item">📅 Leave Requests</a>
+                    <a href="#" onclick="showWardenView('w-view-inspections')" class="nav-item">🏠 Inspections</a>
+                `;
+            } else if (role === 'student') {
+                html += `
+                    <a href="#" onclick="showPanel('student-panel')" class="nav-item">👤 My Profile</a>
+                    <a href="#" onclick="showPanel('student-panel'); document.getElementById('leave-dest').parentElement.parentElement.scrollIntoView({behavior: 'smooth'});" class="nav-item">✉️ Request Leave</a>
+                    <a href="#" onclick="showPanel('student-panel'); document.getElementById('comp-desc').parentElement.parentElement.parentElement.scrollIntoView({behavior: 'smooth'});" class="nav-item">⚠️ Complaints</a>
+                `;
+            } else if (role === 'admin') {
+                html += `
+                    <a href="#" class="nav-item">📊 Dashboard</a>
+                    <a href="#" class="nav-item">🎓 Admissions</a>
+                    <a href="#" class="nav-item">🛏️ Rooms</a>
+                `;
+            }
+            nav.innerHTML = html;
+        }
+
+        function showWardenView(viewId) {
+            // First ensure warden panel is visible
+            showPanel('warden-panel');
+
+            // Hide all warden sections
+            document.querySelectorAll('.warden-section').forEach(el => el.classList.add('hidden'));
+
+            // Show target section
+            document.getElementById(viewId).classList.remove('hidden');
+        }
+
+        // Router
+        function showPanel(panelId) {
+            ['admin-panel', 'student-panel', 'warden-panel'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(panelId).classList.remove('hidden');
+        }
+
+        if (user.role === 'admin') {
+            showPanel('admin-panel');
+            renderAdminDashboard();
+        } else if (user.role === 'student') {
+            showPanel('student-panel');
+            renderStudentDashboard();
+        } else if (user.role === 'warden') {
+            showPanel('warden-panel');
+            renderWardenDashboard();
+        }
+
+        // --- Role Specific Functions ---
+
+        function renderAdminDashboard() {
+            const stats = HMS.getStats();
+            document.getElementById('stat-students').innerText = stats.totalStudents;
+            document.getElementById('stat-rooms').innerText = stats.totalRooms;
+            document.getElementById('stat-beds').innerText = stats.availableBeds;
+
+            const table = document.getElementById('rooms-table-body');
+            table.innerHTML = '';
+            HMS.getRooms().forEach(room => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="padding: 1rem;">${room.roomNo}</td>
+                    <td style="padding: 1rem;">${room.capacity}</td>
+                    <td style="padding: 1rem;">${room.occupied}</td>
+                    <td style="padding: 1rem;">
+                        <span style="color: ${room.status === 'Available' ? 'green' : 'red'}">${room.status}</span>
+                    </td>
+                `;
+                table.appendChild(tr);
+            });
+
+            // Populate Room Dropdown for New Admission
+            const roomSelect = document.getElementById('adm-room');
+            if (roomSelect) {
+                roomSelect.innerHTML = '<option value="" disabled selected>Select Room</option>';
+                HMS.getRooms().forEach(r => {
+                    const isFull = r.occupied >= r.capacity;
+                    const statusText = isFull ? '(Full)' : `(${r.capacity - r.occupied} beds)`;
+                    const option = document.createElement('option');
+                    option.value = r.roomNo;
+                    option.text = `Room ${r.roomNo} ${statusText}`;
+                    if (isFull) option.disabled = true;
+                    roomSelect.appendChild(option);
+                });
+            }
+        }
+
+        function addRoomPrompt() {
+            const no = prompt("Enter Room Number:");
+            if (no) {
+                HMS.addRoom({
+                    roomNo: no,
+                    capacity: 3,
+                    occupied: 0,
+                    status: 'Available'
+                });
+                renderAdminDashboard();
+            }
+        }
+
+        function renderStudentDashboard() {
+            const user = HMS.getCurrentUser();
+            const students = HMS.getStudents();
+
+            // Match student by ENROLLMENT NO if possible, else login user name logic (simplified for demo)
+            let student = students.find(s => s.enrollmentNo === user.enrollmentNo || s.name === user.name);
+
+            if (!student) {
+                // Fallback for demo logic if auth user doesn't perfectly match student DB
+                student = students[0];
+            }
+
+            const profileHTML = `
+                <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 1.5rem;">
+                    <img src="${student.photo}" alt="Student" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary);">
+                    <h2 style="margin-top: 0.5rem; color: var(--primary);">${student.name}</h2>
+                    <span style="background: var(--accent); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">${student.room}</span>
+                </div>
+                <table style="width: 100%; text-align: left;">
+                    <tr><td style="padding: 8px; font-weight: 600;">Enrollment No:</td><td>${student.enrollmentNo || 'N/A'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: 600;">Mobile:</td><td>${student.mobile}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: 600;">Parent Mobile:</td><td>${student.parentMobile || 'N/A'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: 600;">Village:</td><td>${student.village || 'N/A'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: 600;">Address:</td><td>${student.address || 'N/A'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: 600;">Fees Paid:</td><td style="color: var(--success); font-weight: bold;">₹${student.feePaid || 0}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: 600;">Fees Pending:</td><td style="color: var(--danger); font-weight: bold;">₹${student.feePending || 0}</td></tr>
+                </table>
+                 <button onclick="alert('Update Request Sent to Admin!')" class="btn" style="width:100%; margin-top:1rem; border:1px solid #ccc;">Update Profile Info</button>
+            `;
+            document.getElementById('student-profile-view').innerHTML = profileHTML;
+
+            // Render Leave History
+            const leaves = HMS.getLeaves().filter(l => l.student === student.name);
+            const historyList = document.getElementById('my-leave-history');
+            historyList.innerHTML = leaves.length ? '' : '<li style="color: #bbb;">No history</li>';
+
+            leaves.forEach(l => {
+                historyList.innerHTML += `
+                    <li style="background: white; padding: 10px; border-radius: 8px; margin-bottom: 8px; border-left: 4px solid ${l.status === 'Approved' ? 'var(--success)' : (l.status === 'Pending' ? 'var(--warning)' : 'var(--danger)')}">
+                        <strong>${l.destination}</strong> (${l.departDate} to ${l.returnDate})<br>
+                        <small>Status: <strong>${l.status}</strong></small>
+                    </li>
+                `;
+            });
+
+            window.submitLeaveRequest = () => {
+                const dest = document.getElementById('leave-dest').value;
+                const reason = document.getElementById('leave-reason').value;
+                const depart = document.getElementById('leave-depart').value;
+                const ret = document.getElementById('leave-return').value;
+
+                if (dest && reason && depart && ret) {
+                    HMS.requestLeave({
+                        student: student.name,
+                        enrollmentNo: student.enrollmentNo,
+                        parentMobile: student.parentMobile,
+                        destination: dest,
+                        departDate: depart,
+                        returnDate: ret,
+                        reason: reason
+                    });
+                    renderStudentDashboard(); // Refresh list
+                } else {
+                    alert('Please fill all leave details');
+                }
+            };
+        }
+
+        function submitComplaint(e) {
+            e.preventDefault();
+            const type = document.getElementById('comp-type').value;
+            const desc = document.getElementById('comp-desc').value;
+            HMS.addComplaint({ type, desc, student: user.name });
+            alert('Complaint Registered Successfully!');
+            e.target.reset();
+        }
+
+        // --- Feature Functions ---
+
+        function adminAddStudent(e) {
+            e.preventDefault();
+            const name = document.getElementById('adm-name').value;
+            const phone = document.getElementById('adm-phone').value;
+            const guardian = document.getElementById('adm-guardian').value;
+            const room = document.getElementById('adm-room').value;
+            const photoFile = document.getElementById('adm-photo').files[0];
+
+            if (photoFile) {
+                HMS.readFileAsBase64(photoFile).then(base64 => {
+                    HMS.addStudent({ name, phone, guardian, room, photo: base64 });
+                    alert('Student Admitted Successfully!');
+                    renderAdminDashboard();
+                    e.target.reset();
+                });
+            } else {
+                HMS.addStudent({ name, phone, guardian, room, photo: 'https://via.placeholder.com/100' });
+                alert('Student Admitted Successfully!');
+                renderAdminDashboard();
+                e.target.reset();
+            }
+        }
+
+        function payFeesPrompt() {
+            if (confirm('Pay ₹50,000 fees now?')) {
+                if (HMS.payFees()) {
+                    alert('Payment Successful! Receipt Generated: #REC' + Date.now());
+                    renderStudentDashboard();
+                } else {
+                    alert('Error processing payment');
+                }
+            }
+        }
+
+        function renderWardenDashboard() {
+            renderWardenStudentList();
+            renderSecurityTeam();
+
+            // Render Registrations
+            const regs = HMS.getRegistrations();
+            const regList = document.getElementById('reg-list');
+            regList.innerHTML = '';
+            if (regs.length === 0) {
+                regList.innerHTML = '<li style="color: #6b7280; font-size: 0.9rem;">No pending requests.</li>';
+            } else {
+                regs.forEach(r => {
+                    const li = document.createElement('li');
+                    li.style.padding = '1rem';
+                    li.style.borderBottom = '1px solid #e5e7eb';
+                    li.style.display = 'flex';
+                    li.style.flexDirection = 'column';
+                    li.style.gap = '10px';
+                    li.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <div style="display:flex; gap:10px;">
+                                <img src="${r.photo || 'https://via.placeholder.com/100'}" style="width:50px; height:50px; border-radius:50%; object-fit:cover;">
+                                <div>
+                                    <strong style="color:var(--primary); font-size:1.1rem;">${r.name}</strong> 
+                                    <span style="background:#e0e7ff; color:var(--primary-dark); padding:2px 8px; border-radius:10px; font-size:0.8rem;">Room: ${r.room}</span>
+                                    <div style="font-size:0.9rem; margin-top:5px; color:#4b5563;">
+                                        <strong>🆔 ID:</strong> ${r.enrollmentNo || 'System Gen'} <br>
+                                        📞 ${r.mobile} <br>
+                                        👨‍👩‍👦 GP: ${r.guardian} (${r.parentMobile}) <br>
+                                        📍 ${r.village} <br>
+                                        🏠 ${r.address}
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:5px;">
+                                <button onclick="HMS.approveRegistration(${r.id}); renderWardenDashboard()" class="btn btn-primary" style="padding: 0.5rem 1rem; width: 100%;">Approve</button>
+                                <button onclick="rejectRegPrompt(${r.id})" class="btn" style="padding: 0.5rem 1rem; background:white; border:1px solid var(--danger); color:var(--danger); width: 100%;">Reject</button>
+                            </div>
+                        </div>
+                    `;
+                    regList.appendChild(li);
+                });
+            }
+
+            // Render Complaints
+            const complaints = HMS.getComplaints();
+            const compList = document.getElementById('warden-complaint-list');
+            compList.innerHTML = '';
+            complaints.forEach(c => {
+                const li = document.createElement('li');
+                li.style.padding = '1rem';
+                li.style.borderBottom = '1px solid #e5e7eb';
+                li.style.display = 'flex';
+                li.style.justifyContent = 'space-between';
+                li.innerHTML = `
+                    <span>
+                        <strong style="color:var(--primary);">${c.type}</strong> - ${c.desc} 
+                        <br><small style="color:#6b7280;">by ${c.student} | Status: ${c.status}</small>
+                    </span>
+                    ${c.status === 'Pending' ? `<button onclick="HMS.resolveComplaint(${c.id}); renderWardenDashboard()" class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem; width: auto;">Resolve</button>` : '<span style="color:green; font-weight:bold;">✔</span>'}
+                `;
+                compList.appendChild(li);
+            });
+
+            // Render Leaves
+            const leaves = HMS.getLeaves();
+            const leaveList = document.getElementById('leave-list');
+            leaveList.innerHTML = '';
+            leaves.forEach(l => {
+                const li = document.createElement('li');
+                li.style.padding = '1rem';
+                li.style.borderBottom = '1px solid #e5e7eb';
+                li.style.display = 'flex';
+                li.style.justifyContent = 'space-between';
+                li.innerHTML = `
+                    <span><strong>${l.student}</strong>: ${l.reason}</span>
+                    <div>
+                        <span style="margin-right: 1rem; font-weight: bold; color: ${l.status === 'Approved' ? 'green' : 'orange'}">${l.status}</span>
+                        ${l.status === 'Pending' ? `<button onclick="HMS.approveLeave(${l.id}); renderWardenDashboard()" class="btn btn-primary" style="width: auto; font-size: 0.8rem; padding: 0.25rem 0.5rem;">Approve</button>` : ''}
+                    </div>
+                 `;
+                leaveList.appendChild(li);
+            });
+
+            // Render Inspections
+            const insps = HMS.getInspections();
+            const inspList = document.getElementById('insp-list');
+            inspList.innerHTML = '';
+            insps.forEach(i => {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${i.room}</strong>: ${i.note} <span style="font-size:0.8rem; color:#6b7280;">(${i.date})</span>`;
+                li.style.padding = '0.5rem 0';
+                li.style.borderBottom = '1px solid #eee';
+                inspList.appendChild(li);
+            });
+
+            const list = HMS.getStudents(); // Get all students
+            const table = document.getElementById('attendance-table');
+            table.innerHTML = '';
+            list.forEach(stu => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="padding: 1rem;">${stu.id}</td>
+                    <td style="padding: 1rem;">${stu.name}</td>
+                    <td style="padding: 1rem;">${stu.room}</td>
+                    <td style="padding: 1rem;">${stu.phone}</td>
+                    <td style="padding: 1rem;">${stu.guardian || 'N/A'}</td>
+                    <td style="padding: 1rem;">
+                        <button class="btn" style="background:var(--success); color:white; width:auto; padding:0.5rem;" 
+                                onclick="HMS.markAttendance(${stu.id}, 'Present')">Present</button>
+                        <button class="btn" style="background:var(--danger); color:white; width:auto; padding:0.5rem;" 
+                                onclick="HMS.markAttendance(${stu.id}, 'Absent')">Absent</button>
+                    </td>
+                `;
+                table.appendChild(tr);
+            });
+        }
+
+        function submitInspection(e) {
+            e.preventDefault();
+            const room = document.getElementById('insp-room').value;
+            const note = document.getElementById('insp-note').value;
+            HMS.addInspection({ room, note });
+            renderWardenDashboard();
+            e.target.reset();
+        }
+
+        function renderWardenStudentList() {
+            const query = document.getElementById('warden-search') ? document.getElementById('warden-search').value.toLowerCase() : '';
+            const students = HMS.getStudents();
+            const filtered = students.filter(s =>
+                (s.name && s.name.toLowerCase().includes(query)) ||
+                (s.enrollmentNo && s.enrollmentNo.toLowerCase().includes(query))
+            );
+
+            const container = document.getElementById('warden-student-results');
+            if (!container) return;
+
+            container.innerHTML = '';
+            if (filtered.length === 0) {
+                container.innerHTML = '<p class="text-light">No students found.</p>';
+                return;
+            }
+
+            // Update Count
+            const countEl = document.getElementById('total-student-count');
+            if (countEl) countEl.innerText = filtered.length;
+
+            filtered.forEach(s => {
+                // Get Leaves for this student
+                const leaves = HMS.getLeaves().filter(l => l.student === s.name || l.enrollmentNo === s.enrollmentNo);
+                const totalLeaves = leaves.length;
+
+                let leaveHistoryHTML = '<p style="color:#64748b; font-style:italic;">No leave history found.</p>';
+                if (leaves.length > 0) {
+                    leaveHistoryHTML = `
+                        <table style="width:100%; font-size:0.85rem; margin-top:10px; border-collapse:collapse;">
+                            <thead>
+                                <tr style="background:#f1f5f9; text-align:left;">
+                                    <th style="padding:5px;">Dest</th>
+                                    <th style="padding:5px;">Out</th>
+                                    <th style="padding:5px;">Planned In</th>
+                                    <th style="padding:5px;">Actual In</th>
+                                    <th style="padding:5px;">Late?</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${leaves.map(l => `
+                                    <tr style="border-bottom:1px solid #e2e8f0;">
+                                        <td style="padding:5px;">${l.destination}</td>
+                                        <td style="padding:5px;">${l.departDate}</td>
+                                        <td style="padding:5px;">${l.returnDate}</td>
+                                        <td style="padding:5px;">${l.actualReturnDate || '-'}</td>
+                                        <td style="padding:5px;">
+                                            ${l.lateDays > 0
+                            ? `<span style="color:white; background:var(--danger); padding:2px 6px; border-radius:10px; font-size:0.75rem;">+${l.lateDays} Days</span>`
+                            : (l.status === 'Approved' ? '<span style="color:var(--success);">✔ On Time</span>' : l.status)}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                }
+
+                const card = document.createElement('div');
+                card.style.background = '#f8fafc';
+                card.style.padding = '1rem';
+                card.style.marginBottom = '1rem';
+                card.style.borderRadius = '12px';
+                card.style.border = '1px solid #e2e8f0';
+                card.innerHTML = `
+                    <div style="display:flex; align-items:flex-start; gap:15px;">
+                        <img src="${s.photo}" style="width:60px;height:60px;border-radius:50%;border:2px solid var(--primary);">
+                        <div style="flex:1;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <h4 style="margin:0; color:var(--primary);">${s.name}</h4>
+                                <span style="font-size:0.8rem; background:#e0e7ff; color:var(--primary-dark); padding:2px 8px; border-radius:10px;">${s.enrollmentNo}</span>
+                            </div>
+                            <p style="margin:4px 0 0; font-size:0.9rem;"><strong>Room:</strong> ${s.room} | <strong>Mobile:</strong> ${s.mobile}</p>
+                            
+                            <div id="details-${s.id}" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1; font-size:0.9rem;">
+                                <p><strong>Parent Name:</strong> ${s.guardian}</p>
+                                <p><strong>Parent Mobile:</strong> ${s.parentMobile || 'N/A'}</p>
+                                <p><strong>Village:</strong> ${s.village || 'N/A'}</p>
+                                <p><strong>Full Address:</strong> ${s.address || 'N/A'}</p>
+                                <div style="display:flex; gap:10px; margin-top:5px; margin-bottom:10px;">
+                                    <span style="color:var(--success);">Paid: ₹${s.feePaid}</span>
+                                    <span style="color:var(--danger);">Pending: ₹${s.feePending}</span>
+                                </div>
+                                
+                                <h5 style="margin-bottom:5px; margin-top:15px; border-top:1px solid #e2e8f0; padding-top:10px;">Leave History (Total: ${totalLeaves})</h5>
+                                ${leaveHistoryHTML}
+                            </div>
+
+                            <div style="display:flex; gap:10px; margin-top:10px;">
+                                <button onclick="toggleDetails(${s.id})" class="btn" style="flex:1; padding:5px 10px; font-size:0.8rem; background:white; border:1px solid var(--primary); color:var(--primary);">
+                                    View Full History
+                                </button>
+                                <button onclick="HMS.deleteStudent(${s.id}); renderWardenDashboard();" class="btn" style="flex:0 0 auto; padding:5px 10px; font-size:0.8rem; background:white; border:1px solid var(--danger); color:var(--danger);">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleDetails(id) {
+            const el = document.getElementById(`details-${id}`);
+            el.classList.toggle('hidden');
+        }
+
+        function renderSecurityTeam() {
+            const users = JSON.parse(localStorage.getItem('hms_users'));
+            const wardens = users.filter(u => u.role === 'warden');
+            const container = document.getElementById('warden-list-container');
+
+            container.innerHTML = '';
+            wardens.forEach(w => {
+                container.innerHTML += `
+                    <div style="background: white; padding: 1rem; border-radius: 12px; border: 1px solid #e2e8f0; text-align: center;">
+                        <img src="${w.photo || 'https://via.placeholder.com/150'}" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); margin-bottom: 0.5rem;">
+                        <h4 style="color: var(--primary); margin-bottom: 0.25rem;">${w.name}</h4>
+                        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.5rem;">Exp: ${w.exp || 'N/A'}</p>
+                        <div style="font-size: 0.85rem; text-align: left; padding-top: 0.5rem; border-top: 1px dashed #cbd5e1;">
+                            <p><strong>📞:</strong> ${w.mobile}</p>
+                            <p><strong>📍:</strong> ${w.village || 'N/A'}</p>
+                        </div>
+                    </div>
+                 `;
+            });
+        }
+        function rejectRegPrompt(id) {
+            const reason = prompt("Enter Rejection Reason:");
+            if (reason) {
+                HMS.rejectRegistration(id, reason);
+                renderWardenDashboard();
+            }
+        }
+    </script>
+</body>
+
+</html>

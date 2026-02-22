@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Login</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+        /* Reset & Basics */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background-color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-image: url('assets/bg-pattern.png');
+        }
+
+        /* Card */
+        .login-card {
+            width: 100%;
+            max-width: 450px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        /* Icon */
+        .lock-icon {
+            color: #00AEEF;
+            width: 60px;
+            height: 60px;
+            margin-bottom: 2rem;
+        }
+
+        /* Inputs */
+        .input-group {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px 12px 12px 45px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            color: #757575;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            background: white;
+            /* Ensure background is white */
+        }
+
+        .input-group input::placeholder {
+            color: #bdbdbd;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9e9e9e;
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Buttons */
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px;
+            font-weight: 500;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            border-radius: 2px;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-blue {
+            background-color: #00AEEF;
+            flex: 1;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #00AEEF;
+            color: #00AEEF;
+            flex: 1;
+        }
+
+        .btn-large {
+            width: 100%;
+            background-color: #00AEEF;
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .footer-text {
+            color: #000;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .highlight {
+            background-color: #FFC107;
+            padding: 2px 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .email-link {
+            font-weight: bold;
+            color: #000;
+            text-decoration: none;
+        }
+
+        /* Utility */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-card">
+        <i data-lucide="lock" class="lock-icon" stroke-width="1.5"></i>
+
+        <!-- Toggle Buttons -->
+        <div style="display: flex; gap: 10px; margin-bottom: 2rem;">
+            <button id="toggle-stu" onclick="switchView('student')" class="btn btn-blue">Student</button>
+            <button id="toggle-ward" onclick="switchView('warden')" class="btn btn-outline">Warden</button>
+        </div>
+
+        <!-- Student Login Form -->
+        <div id="form-student">
+            <div class="input-group">
+                <i data-lucide="user" class="input-icon"></i>
+                <input type="text" id="stu-enroll" placeholder="Enter Your Enrollment No">
+            </div>
+            <div class="input-group">
+                <i data-lucide="key" class="input-icon"></i>
+                <input type="password" id="stu-pass" placeholder="Enter Your Password">
+            </div>
+            <button onclick="loginStudent()" class="btn btn-blue" style="width: 100%; margin-top: 1rem;">Login</button>
+            <div style="text-align: center; margin-top: 10px;">
+                <button onclick="checkStatus()"
+                    style="background:none; border:none; color:#00AEEF; text-decoration:underline; cursor:pointer; font-size:0.9rem;">Forgot
+                    ID/Password?</button>
+            </div>
+        </div>
+
+        <!-- Warden Login Form -->
+        <div id="form-warden" class="hidden">
+            <div id="warden-step-1">
+                <div class="input-group">
+                    <i data-lucide="user" class="input-icon"></i>
+                    <input type="text" id="ward-name" placeholder="Warden Name (e.g., Patil)">
+                </div>
+                <div class="input-group">
+                    <i data-lucide="smartphone" class="input-icon"></i>
+                    <input type="tel" id="ward-mobile" placeholder="Mobile Number" maxlength="10" pattern="\d{10}"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)">
+                </div>
+                <button onclick="sendWardenOTP()" class="btn btn-blue" style="width: 100%; margin-top: 1rem;">Send
+                    OTP</button>
+            </div>
+
+            <div id="warden-step-2" class="hidden">
+                <div class="input-group">
+                    <i data-lucide="key" class="input-icon"></i>
+                    <input type="text" id="ward-otp" placeholder="Enter OTP">
+                </div>
+                <button onclick="verifyWardenOTP()" class="btn btn-blue" style="width: 100%; margin-top: 1rem;">Verify
+                    Login</button>
+            </div>
+        </div>
+
+        <button onclick="showRegistration()" class="btn btn-large" style="margin-top: 2rem;">Apply Hostel
+            Accomodation</button>
+
+        <!-- Registration Overlay -->
+        <div id="reg-form" class="hidden"
+            style="background: white; padding: 2rem; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; max-width: 400px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); border-radius: 10px;">
+            <h3 style="margin-bottom: 1rem; color: #333;">New Student?</h3>
+            <div class="input-group">
+                <i data-lucide="user" class="input-icon"></i>
+                <input type="text" id="reg-name" placeholder="Full Name">
+            </div>
+            <div class="input-group">
+                <i data-lucide="hash" class="input-icon"></i>
+                <input type="text" id="reg-enroll" placeholder="Enrollment No (Login ID)">
+            </div>
+            <div class="input-group">
+                <i data-lucide="key" class="input-icon"></i>
+                <input type="password" id="reg-pass" placeholder="Set Password">
+            </div>
+            <div class="input-group">
+                <i data-lucide="smartphone" class="input-icon"></i>
+                <input type="tel" id="reg-mobile" placeholder="Mobile Number" maxlength="10" pattern="\d{10}"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)">
+            </div>
+            <div class="input-group">
+                <i data-lucide="users" class="input-icon"></i>
+                <input type="text" id="reg-guardian" placeholder="Guardian/Parent Name">
+            </div>
+            <div class="input-group">
+                <i data-lucide="smartphone" class="input-icon"></i>
+                <input type="tel" id="reg-parent-mobile" placeholder="Parent Mobile Number" maxlength="10"
+                    pattern="\d{10}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)">
+            </div>
+            <div class="input-group">
+                <i data-lucide="map-pin" class="input-icon"></i>
+                <input type="text" id="reg-village" placeholder="Village / City">
+            </div>
+            <div class="input-group">
+                <i data-lucide="home" class="input-icon"></i>
+                <input type="text" id="reg-address" placeholder="Full Address">
+            </div>
+            <div class="input-group">
+                <i data-lucide="home" class="input-icon"></i>
+                <i data-lucide="home" class="input-icon"></i>
+                <input type="text" id="reg-room" list="room-list" placeholder="Room Number">
+                <datalist id="room-list">
+                    <!-- Options populated by JS -->
+                </datalist>
+            </div>
+            <div class="input-group">
+                <i data-lucide="camera" class="input-icon"></i>
+                <input type="file" id="reg-photo" accept="image/*" class="form-control" style="padding-left: 45px;">
+            </div>
+            <div class="btn-row">
+                <button onclick="submitRegistration()" class="btn btn-blue">Submit</button>
+                <button onclick="hideRegistration()" class="btn" style="background:#757575;">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-text">
+
+
+        </div>
+    </div>
+    </div>
+
+    <script src="assets/js/script.js"></script>
+    <script>
+        lucide.createIcons();
+
+        localStorage.removeItem('hms_currentUser');
+
+        function switchView(role) {
+            if (role === 'student') {
+                document.getElementById('form-student').classList.remove('hidden');
+                document.getElementById('form-warden').classList.add('hidden');
+                document.getElementById('toggle-stu').className = 'btn btn-blue';
+                document.getElementById('toggle-ward').className = 'btn btn-outline';
+            } else {
+                document.getElementById('form-student').classList.add('hidden');
+                document.getElementById('form-warden').classList.remove('hidden');
+                document.getElementById('toggle-stu').className = 'btn btn-outline';
+                document.getElementById('toggle-ward').className = 'btn btn-blue';
+            }
+        }
+
+        function loginStudent() {
+            const enroll = document.getElementById('stu-enroll').value.trim();
+            const pass = document.getElementById('stu-pass').value.trim();
+
+            if (!enroll || !pass) return alert('Enter Enrollment No and Password');
+
+            const result = HMS.loginStudent(enroll, pass);
+            if (result.success) {
+                window.location.href = 'dashboard.html';
+            } else {
+                alert(result.message);
+            }
+        }
+
+        function checkStatus() {
+            const mobile = prompt("Enter your Registered Mobile Number to check details:");
+            if (mobile) {
+                HMS.checkLoginStatus(mobile.trim());
+            }
+        }
+
+        function sendWardenOTP() {
+            const name = document.getElementById('ward-name').value;
+            const mobile = document.getElementById('ward-mobile').value;
+
+            if (!name || !mobile) return alert('Enter Name and Mobile');
+
+            if (HMS.sendWardenOTP(name, mobile)) {
+                document.getElementById('warden-step-1').classList.add('hidden');
+                document.getElementById('warden-step-2').classList.remove('hidden');
+            } else {
+                alert('Warden not found! Check spelling or mobile number.');
+            }
+        }
+
+        function verifyWardenOTP() {
+            const otp = document.getElementById('ward-otp').value;
+            const result = HMS.verifyOTP(otp);
+            if (result.success) {
+                window.location.href = 'dashboard.html';
+            } else {
+                alert('Invalid OTP');
+            }
+        }
+
+        function showRegistration() {
+            document.getElementById('reg-form').classList.remove('hidden');
+
+            // Populate Rooms Datalist
+            const roomList = document.getElementById('room-list');
+            const rooms = HMS.getRooms();
+
+            roomList.innerHTML = '';
+
+            rooms.forEach(r => {
+                const isFull = r.occupied >= r.capacity;
+                const statusText = isFull ? '(Full)' : `(${r.capacity - r.occupied} beds available)`;
+                const option = document.createElement('option');
+                option.value = r.roomNo;
+                option.label = `Room ${r.roomNo} ${statusText}`;
+                roomList.appendChild(option);
+            });
+        }
+
+        function hideRegistration() {
+            document.getElementById('reg-form').classList.add('hidden');
+        }
+
+        function submitRegistration() {
+            const name = document.getElementById('reg-name').value.trim();
+            const enroll = document.getElementById('reg-enroll').value.trim();
+            const password = document.getElementById('reg-pass').value.trim();
+            const mobile = document.getElementById('reg-mobile').value.trim();
+            const room = document.getElementById('reg-room').value.trim();
+            // New Fields
+            const guardian = document.getElementById('reg-guardian').value;
+            const parentMobile = document.getElementById('reg-parent-mobile').value;
+            const village = document.getElementById('reg-village').value;
+            const address = document.getElementById('reg-address').value;
+
+            if (name && enroll && password && mobile && room && guardian && parentMobile && village && address) {
+                const data = { name, enrollmentNo: enroll, password, mobile, room, guardian, parentMobile, village, address };
+                const photoFile = document.getElementById('reg-photo').files[0];
+
+                if (photoFile) {
+                    HMS.readFileAsBase64(photoFile).then(base64 => {
+                        data.photo = base64;
+                        HMS.registerStudent(data);
+                        alert('Registration Request Sent! Please ask Warden to approve.');
+                        hideRegistration();
+                    });
+                } else {
+                    HMS.registerStudent(data);
+                    alert('Registration Request Sent! Please ask Warden to approve.');
+                    hideRegistration();
+                }
+            } else {
+                alert('All fields required');
+            }
+        }
+    </script>
+</body>
+
+</html>
